@@ -36,9 +36,31 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 
+import android.util.Base64
+import java.io.ByteArrayInputStream
+// ... other imports
+
 class OzoneJobsheet : AppCompatActivity() {
     private lateinit var binding: ActivityOzoneJobsheetBinding
     private lateinit var layoutToConvert: ConstraintLayout
+
+    // Utility to convert Bitmap to Base64 String
+    private fun encodeImage(bitmap: Bitmap): String {
+        val byteArrayOutputStream = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, byteArrayOutputStream)
+        val byteArray = byteArrayOutputStream.toByteArray()
+        return Base64.encodeToString(byteArray, Base64.DEFAULT)
+    }
+
+    // Utility to convert Base64 String to Bitmap
+    private fun decodeImage(base64String: String): Bitmap? {
+        return try {
+            val decodedBytes = Base64.decode(base64String, Base64.DEFAULT)
+            BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
+        } catch (e: Exception) {
+            null
+        }
+    }
 
     @SuppressLint("MissingInflatedId", "MissingSuperCall")
     override fun onSaveInstanceState(outState: Bundle) {
@@ -57,81 +79,97 @@ class OzoneJobsheet : AppCompatActivity() {
       val jsonString =  intent.getStringExtra("jsonString")
 
         layoutToConvert = binding.myjobsheetlayout
-        binding.sigcus.isVisible= false
+        binding.sigcus.isVisible = false
         binding.signaturePad.isVisible = false
         binding.exsignimg.isVisible = false
         binding.cussignimg.isVisible = false
         binding.expertSignature.isVisible = false
         binding.cussignature.isVisible = false
+        binding.savebtn.isVisible = false
+        binding.exppad.isVisible = true
+        binding.custompad.isVisible = true
+
+        fun checkSignatures() {
+            if (binding.exsignimg.isVisible && binding.cussignimg.isVisible) {
+                binding.savebtn.isVisible = true
+            }
+        }
+
         binding.exppad.setOnClickListener {
-            binding.custompad.isVisible = true
-            binding.cussignature.isVisible = false
+            binding.sigcus.isVisible = true
+            binding.signaturePad.isVisible = true
             binding.expertSignature.isVisible = true
             binding.exppad.isVisible = false
-            binding.signaturePad.clear();
-            binding.sigcus.isVisible = true
-            binding.signaturePad.isVisible = true;
-            binding.expertSignature.setOnClickListener {
-                   var exBitmap = binding.signaturePad.transparentSignatureBitmap
-                if (exBitmap != null) {
-                    binding.exsignimg.setImageBitmap(exBitmap)
-                    binding.exsignimg.isVisible =true
-                }
-                binding.expertSignature.isVisible = false
+            binding.signaturePad.clear()
+        }
 
+        binding.expertSignature.setOnClickListener {
+            val exBitmap = binding.signaturePad.transparentSignatureBitmap
+            if (!binding.signaturePad.isEmpty) {
+                binding.exsignimg.setImageBitmap(exBitmap)
+                binding.exsignimg.isVisible = true
+                binding.expertSignature.isVisible = false
                 binding.exppad.isVisible = true
                 binding.sigcus.isVisible = false
-                binding.signaturePad.isVisible =false
-            }
-        }
-        binding.custompad.setOnClickListener {
-            binding.exppad.isVisible = true
-            binding.expertSignature.isVisible = true
-
-            binding.signaturePad.clear()
-            binding.custompad.isVisible = false
-            binding.sigcus.isVisible= true
-            binding.signaturePad.isVisible = true;
-            binding.expertSignature.isVisible =false
-            binding.cussignature.isVisible = true
-            binding.cussignature.setOnClickListener {
-
-               var cusBitmap = binding.signaturePad.transparentSignatureBitmap
-                if (cusBitmap != null) {
-                    binding.cussignimg.setImageBitmap(cusBitmap)
-                    binding.cussignimg.isVisible = true
-                }
-                binding.cussignature.isVisible = false
-
-                binding.custompad.isVisible = true
-                binding.sigcus.isVisible =false
                 binding.signaturePad.isVisible = false
+                checkSignatures()
+            } else {
+                Toast.makeText(this, "Please provide expert signature", Toast.LENGTH_SHORT).show()
             }
         }
+
+        binding.custompad.setOnClickListener {
+            binding.sigcus.isVisible = true
+            binding.signaturePad.isVisible = true
+            binding.cussignature.isVisible = true
+            binding.custompad.isVisible = false
+            binding.signaturePad.clear()
+        }
+
+        binding.cussignature.setOnClickListener {
+            val cusBitmap = binding.signaturePad.transparentSignatureBitmap
+            if (!binding.signaturePad.isEmpty) {
+                binding.cussignimg.setImageBitmap(cusBitmap)
+                binding.cussignimg.isVisible = true
+                binding.cussignature.isVisible = false
+                binding.custompad.isVisible = true
+                binding.sigcus.isVisible = false
+                binding.signaturePad.isVisible = false
+                checkSignatures()
+            } else {
+                Toast.makeText(this, "Please provide customer signature", Toast.LENGTH_SHORT).show()
+            }
+        }
+
         binding.savebtn.setOnClickListener {
-                val requestno = binding.requestno.text.toString()
-                val addr1 = binding.sheetAddr1.text.toString()
-                val addr2 = binding.sheetAddr2.text.toString()
-                val mobile = binding.sheetmobile.text.toString()
-                val customerName = binding.sheetCusName.text.toString()
-                val keypad = binding.keypad.isChecked
-                val fingerprint =binding.fingerprint.isChecked
-                val completeAssesor = binding.completeasesor.isChecked
-                val inwarrenty = binding.inwarrenty.isChecked
-                val repair  = binding.repair.isChecked
-                val service = binding.sheetservice.isChecked
-                val install = binding.sheetinstall.isChecked
-                val date = binding.editTextDate.text.toString()
-                val productname = binding.pnameCode.text.toString()
-                val spareParts = binding.spareRequest.text.toString()
-                val fault1 = binding.faultDescrib.text.toString()
-                val fault2 = binding.faultDescrib2.text.toString()
-                val servicecharge = binding.servicecharge.text.toString()
-                val sparepart2 = binding.SparePartscharge.text.toString()
-                val expertname = binding.nameExpert.text.toString()
+            val requestno = binding.requestno.text.toString()
+            val addr1 = binding.sheetAddr1.text.toString()
+            val addr2 = binding.sheetAddr2.text.toString()
+            val mobile = binding.sheetmobile.text.toString()
+            val customerName = binding.sheetCusName.text.toString()
+            val keypad = binding.keypad.isChecked
+            val fingerprint = binding.fingerprint.isChecked
+            val completeAssesor = binding.completeasesor.isChecked
+            val inwarrenty = binding.inwarrenty.isChecked
+            val repair = binding.repair.isChecked
+            val service = binding.sheetservice.isChecked
+            val install = binding.sheetinstall.isChecked
+            val date = binding.editTextDate.text.toString()
+            val productname = binding.pnameCode.text.toString()
+            val spareParts = binding.spareRequest.text.toString()
+            val fault1 = binding.faultDescrib.text.toString()
+            val fault2 = binding.faultDescrib2.text.toString()
+            val servicecharge = binding.servicecharge.text.toString()
+            val sparepart2 = binding.SparePartscharge.text.toString()
+            val expertname = binding.nameExpert.text.toString()
+            
+            // Get bitmaps and convert to Base64 strings
             val exsignbitmap = getBitmapFromView(binding.exsignimg)
-                val paymethod = binding.paymentcashchek.isChecked
             val cusimgbitmap = getBitmapFromView(binding.cussignimg)
+            val signatureBase64 = encodeImage(exsignbitmap)
+            val customerSignBase64 = encodeImage(cusimgbitmap)
+
+            val paymethod = binding.paymentcashchek.isChecked
 
             val jobsheetdata = Jobsheetdata(
                 requestno,
@@ -153,34 +191,38 @@ class OzoneJobsheet : AppCompatActivity() {
                 servicecharge,
                 sparepart2,
                 expertname,
-                exsignbitmap,
-                cusimgbitmap,
+                signatureBase64, // Saved as String
+                customerSignBase64, // Saved as String
                 paymethod,
                 mobile
             )
-                GlobalScope.launch {
-                    if (requestno != null) {
-                      if (!db.ozonDao().isExist(requestno.toInt()))  {
-                            db.ozonDao().insert(jobsheetdata)
-                        } else{
-                            db.ozonDao().update(jobsheetdata)
-                      }
 
+            GlobalScope.launch {
+                // Save to Google Sheets
+                GoogleSheetsHelper.service.saveData(jobsheetdata).enqueue(object : retrofit2.Callback<Void> {
+                    override fun onResponse(call: retrofit2.Call<Void>, response: retrofit2.Response<Void>) {
+                        if (response.isSuccessful) {
+                            Toast.makeText(this@OzoneJobsheet, "Saved to Google Sheets", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    override fun onFailure(call: retrofit2.Call<Void>, t: Throwable) {
+                        Toast.makeText(this@OzoneJobsheet, "Failed to save to Sheets: ${t.message}", Toast.LENGTH_SHORT).show()
+                    }
+                })
 
+                val billno = binding.requestno.text.toString()
+                if (billno != null) {
+                    val savedImagepath = convertLayoutToImageAndSave(billno)
+                    launch(kotlinx.coroutines.Dispatchers.Main) {
+                        Toast.makeText(this@OzoneJobsheet, "Saved locally at $savedImagepath", Toast.LENGTH_SHORT).show()
+                    }
                 }
-
-            val billno = binding.requestno.text.toString()
-            if (billno != null) {
-
-                val savedImagepath = convertLayoutToImageAndSave(billno)
-
-            }
             }
         }
-        if(jsonString!=null) {
+
+        if (jsonString != null) {
             val gson = Gson()
             val data = gson.fromJson(jsonString, Jobsheetdata::class.java)
-
 
             binding.requestno.setText(data.requestNo)
             binding.editTextDate.setText(data.date)
@@ -198,7 +240,6 @@ class OzoneJobsheet : AppCompatActivity() {
             binding.cname.setText(data.customerName)
             binding.sheetmobile.setText(data.mobile)
 
-
             if (data.inwarrenty) {
                 binding.inwarrenty.isChecked = true
             } else {
@@ -215,19 +256,21 @@ class OzoneJobsheet : AppCompatActivity() {
             } else {
                 binding.paymentchek.isChecked = true
             }
-            if(data.signature!=null){
+            if (data.signature != null) {
                 binding.exsignimg.isVisible = true
-                Glide.with(this)
-
-                    .load(data.signature)
-                    .into(binding.exsignimg)
+                val bitmap = decodeImage(data.signature)
+                if (bitmap != null) {
+                    binding.exsignimg.setImageBitmap(bitmap)
+                }
             }
-            if(data.customerSign!=null){
+            if (data.customerSign != null) {
                 binding.cussignimg.isVisible = true
-                Glide.with(this)
-                    .load(data.customerSign)
-                    .into(binding.cussignimg)
+                val bitmap = decodeImage(data.customerSign)
+                if (bitmap != null) {
+                    binding.cussignimg.setImageBitmap(bitmap)
+                }
             }
+            checkSignatures()
         }
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.jobsheet)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())

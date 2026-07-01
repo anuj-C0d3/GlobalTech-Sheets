@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.globaltechsheets.databinding.OzoneSheetItviewBinding
@@ -29,35 +30,18 @@ class Adapterclass(val context: Context,val list:List<Jobsheetdata>):RecyclerVie
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.binding.customername.text = list[position].customerName
         holder.binding.requestNoview.text = list[position].requestNo
-        val db = database.getDatabase(context)
-        holder.binding.itviewmobile.text = list[position].mobile
-        holder.binding.ivewAddre.text = list[position].address2
-        holder.binding.deletejobsheet.setOnClickListener {
-            val alertDialog = AlertDialog.Builder(context)
-                .setTitle("Delete")
-                .setIcon(R.drawable.delete_icon)
-                .setMessage("Are you sure?")
-                .setPositiveButton("Yes",DialogInterface.OnClickListener { dialog, i ->
-                    GlobalScope.launch {
-                        db.ozonDao().delete(list[position])
-                    }
-                    dialog.dismiss()
-                })
-                .setNegativeButton("No", DialogInterface.OnClickListener{dialog,i->
-                    dialog.dismiss()
-                })
-                .show()
-                .create()
-        }
+        
+        // Hiding other fields as requested
+        holder.binding.itviewmobile.isVisible = false
+        holder.binding.ivewAddre.isVisible = false
+        holder.binding.deletejobsheet.isVisible = false
+
         holder.itemView.setOnClickListener {
-            val intent = Intent(context,OzoneJobsheet::class.java)
-                val gson = Gson()
+            val intent = Intent(context, OzoneJobsheet::class.java)
+            val gson = Gson()
             val jsonString = gson.toJson(list[position])
-
-            intent.putExtra("jsonString",jsonString)
-
+            intent.putExtra("jsonString", jsonString)
             context.startActivity(intent)
-
         }
     }
 

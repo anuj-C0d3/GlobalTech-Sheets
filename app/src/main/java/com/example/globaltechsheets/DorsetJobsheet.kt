@@ -18,7 +18,7 @@ class DorsetJobsheet : AppCompatActivity() {
         enableEdgeToEdge()
         binding  = ActivityDorsetJobsheetBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        binding.sigcus.isVisible = false
+        binding.customersig.isVisible = false
         binding.signaturePad.isVisible = false
         binding.techsignimg.isVisible = false
         binding.donebutton.isVisible = false
