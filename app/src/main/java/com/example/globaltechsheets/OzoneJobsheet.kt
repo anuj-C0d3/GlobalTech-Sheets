@@ -237,8 +237,9 @@ class OzoneJobsheet : AppCompatActivity() {
             binding.faultDescrib2.setText(data.faultdes2)
             binding.servicecharge.setText(data.serviceCharge)
             binding.SparePartscharge.setText(data.sparePart2)
-            binding.cname.setText(data.customerName)
+            binding.cname.setText(data.customerName + " "+data.mobile)
             binding.sheetmobile.setText(data.mobile)
+            binding.nameExpert.setText(data.expertName)
 
             if (data.inwarrenty) {
                 binding.inwarrenty.isChecked = true

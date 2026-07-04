@@ -54,7 +54,9 @@ class OzoneData : AppCompatActivity() {
                     val subsheets = response.body() ?: emptyList()
                     createChips(subsheets)
                     if (subsheets.isNotEmpty()) {
-                        fetchData(subsheets[0]) // Fetch first sheet by default
+                        val firstSheet = subsheets[0]
+                        adapter.selectedSheetName = firstSheet
+                        fetchData(firstSheet) // Fetch first sheet by default
                     }
                 }
             }
@@ -72,6 +74,7 @@ class OzoneData : AppCompatActivity() {
             chip.text = name
             chip.isCheckable = true
             chip.setOnClickListener {
+                adapter.selectedSheetName = name
                 fetchData(name)
             }
             binding.subsheetChips.addView(chip)

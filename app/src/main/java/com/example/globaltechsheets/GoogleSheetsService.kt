@@ -14,5 +14,8 @@ interface GoogleSheetsService {
     fun getData(@Query("action") action: String = "getData", @Query("sheetName") sheetName: String): Call<List<Jobsheetdata>>
 
     @POST("exec")
-    fun saveData(@Body data: Jobsheetdata): Call<Void>
+    fun saveData(@Body data: Jobsheetdata, @Query("action") action: String = "saveData"): Call<Void>
+
+    @POST("exec")
+    fun saveBill(@Body data: BillData, @Query("action") action: String = "saveBill"): Call<Void>
 }
