@@ -1,14 +1,7 @@
 package com.example.globaltechsheets
 
-import android.annotation.SuppressLint
-import android.graphics.Bitmap
-import android.os.Parcel
-import android.os.Parcelable
-import android.widget.ImageView
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import androidx.versionedparcelable.ParcelField
-
 
 @Entity(tableName = "JobsheetTable")
 data class Jobsheetdata(
@@ -19,7 +12,7 @@ data class Jobsheetdata(
     val keypad: Boolean,
     val fingerprint: Boolean,
     val completeAssesor: Boolean,
-    val inwarrenty: Boolean,
+    var inwarrenty: Boolean, // Changed to var to allow updates from Bill dialog
     val repair: Boolean,
     val service: Boolean,
     val install: Boolean,

@@ -113,9 +113,8 @@ class Adapterclass(val context: Context, val list: List<Jobsheetdata>, var selec
                     targetSheetName = "$selectedSheetName Bill"
                 )
 
-                // Update inwarrenty in the jobsheet data object and sync to Google Sheets
-                val updatedJobsheetData = data.copy(inwarrenty = cbInvoice.isChecked)
-                updateJobsheetInSheets(updatedJobsheetData)
+                // Update the local data object as requested
+                data.inwarrenty = cbInvoice.isChecked
 
                 saveBillToSheet(billData)
                 dialog.dismiss()
@@ -136,18 +135,6 @@ class Adapterclass(val context: Context, val list: List<Jobsheetdata>, var selec
                 Toast.makeText(context, "add Jobsheet to App", Toast.LENGTH_SHORT).show()
             }
         }
-    }
-
-    private fun updateJobsheetInSheets(jobsheetData: Jobsheetdata) {
-        GoogleSheetsHelper.service.saveData(jobsheetData).enqueue(object : Callback<Void> {
-            override fun onResponse(call: Call<Void>, response: Response<Void>) {
-                // Silently update or show a toast if needed
-            }
-
-            override fun onFailure(call: Call<Void>, t: Throwable) {
-                Toast.makeText(context, "Failed to update Jobsheet warranty status", Toast.LENGTH_SHORT).show()
-            }
-        })
     }
 
     private fun saveBillToSheet(billData: BillData) {
