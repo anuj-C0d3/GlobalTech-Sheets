@@ -170,6 +170,7 @@ class OzoneJobsheet : AppCompatActivity() {
             val customerSignBase64 = encodeImage(cusimgbitmap)
 
             val paymethod = binding.paymentcashchek.isChecked
+            val selectedSheetName = intent.getStringExtra("selectedSheetName") ?: ""
 
             val jobsheetdata = Jobsheetdata(
                 requestno,
@@ -194,7 +195,8 @@ class OzoneJobsheet : AppCompatActivity() {
                 signatureBase64, // Saved as String
                 customerSignBase64, // Saved as String
                 paymethod,
-                mobile
+                mobile,
+                selectedSheetName
             )
 
             GlobalScope.launch {

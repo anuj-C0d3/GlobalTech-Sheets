@@ -27,5 +27,6 @@ data class Jobsheetdata(
     val signature: String?, // Changed to String for Base64
     val customerSign: String?, // Changed to String for Base64
     val paymethod: Boolean,
-    val mobile: String = ""
+    val mobile: String = "",
+    val targetSheetName: String = "" // Added to handle dynamic sheet saving
 )

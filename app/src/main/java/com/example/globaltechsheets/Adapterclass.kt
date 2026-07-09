@@ -48,6 +48,7 @@ class Adapterclass(val context: Context, val list: List<Jobsheetdata>, var selec
             val gson = Gson()
             val jsonString = gson.toJson(data)
             intent.putExtra("jsonString", jsonString)
+            intent.putExtra("selectedSheetName", selectedSheetName) // Pass the selected sheet name
             context.startActivity(intent)
         }
 

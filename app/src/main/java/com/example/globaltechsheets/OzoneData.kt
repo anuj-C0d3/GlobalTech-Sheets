@@ -34,7 +34,9 @@ class OzoneData : AppCompatActivity() {
         rv.adapter = adapter
 
         binding.aDDjob.setOnClickListener {
-            startActivity(Intent(this, OzoneJobsheet::class.java))
+            val intent = Intent(this, OzoneJobsheet::class.java)
+            intent.putExtra("selectedSheetName", adapter.selectedSheetName)
+            startActivity(intent)
         }
 
         setUpSearch()
