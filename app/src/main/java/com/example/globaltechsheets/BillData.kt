@@ -12,6 +12,7 @@ data class BillData(
     val closedCancel: String,
     val collectedAmount: String,
     val localOutstation: String,
+    val city:String,
     val amount: Double,
     val expense: Double,
     val total: Double,

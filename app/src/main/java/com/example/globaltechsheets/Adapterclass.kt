@@ -107,6 +107,7 @@ class Adapterclass(val context: Context, val list: List<Jobsheetdata>, var selec
                     closedCancel = closedCancel,
                     collectedAmount = data.serviceCharge,
                     localOutstation = localOutstation,
+                    city = data.address2,
                     amount = amount,
                     expense = expense,
                     total = amount + expense,
